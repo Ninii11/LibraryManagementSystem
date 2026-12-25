@@ -36,7 +36,7 @@ public class CategoryService {
     public Category getCategoryById(Long id) {
         return categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Category not found: " + id));
+                        "error.category.notFound", id));
     }
 
     public boolean isNameTaken(String name, Long categoryId) {
