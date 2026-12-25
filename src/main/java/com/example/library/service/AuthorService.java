@@ -37,7 +37,7 @@ public class AuthorService {
     public Author getAuthorById(Long id) {
         return authorRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Author not found: " + id));
+                        "error.author.notFound", id));
     }
 
     public List<Author> searchAuthors(String name) {

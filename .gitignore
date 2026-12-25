@@ -24,3 +24,6 @@ uploads/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Log files
+logs/

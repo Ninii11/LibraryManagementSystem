@@ -21,23 +21,23 @@ public class Book {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "Book title is required")
+    @NotBlank(message = "{book.title.required}")
     @Column(nullable = false)
     private String title;
 
-    @NotBlank(message = "ISBN is required")
+    @NotBlank(message = "{book.isbn.required}")
     @Column(nullable = false, unique = true)
     private String isbn;
 
-    @NotNull(message = "Publication year is required")
-    @Min(value = 1450, message = "Year must be 1450 or later")
-    @Max(value = 2100, message = "Year must be 2100 or earlier")
+    @NotNull(message = "{book.year.required}")
+    @Min(value = 1450, message = "{book.year.min}")
+    @Max(value = 2100, message = "{book.year.max}")
     private int publicationYear;
 
     @Column(name = "cover_image_path")
     private String coverImagePath;
 
-    @NotNull(message = "Please select an author")
+    @NotNull(message = "{book.author.required}")
     @ManyToOne
     @JoinColumn(name = "author_id", nullable = false)
     private Author author;
