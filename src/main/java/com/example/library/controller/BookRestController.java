@@ -2,13 +2,17 @@ package com.example.library.controller;
 
 import com.example.library.entity.Book;
 import com.example.library.entity.Category;
+import com.example.library.exception.BadRequestException;
 import com.example.library.exception.ConflictException;
+import com.example.library.security.CurrentUser;
 import com.example.library.service.AuthorService;
 import com.example.library.service.BookService;
 import com.example.library.service.CategoryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,6 +24,9 @@ import java.util.Set;
 @RequestMapping("/api/books")
 @Tag(name = "Books")
 public class BookRestController {
+
+    private static final Logger log =
+            LoggerFactory.getLogger(BookRestController.class);
 
     private final BookService bookService;
     private final AuthorService authorService;
@@ -38,6 +45,7 @@ public class BookRestController {
     @Operation(summary = "List books, optionally filtered by title")
     @GetMapping
     public List<Book> getBooks(@RequestParam(required = false) String title) {
+        log.debug("Listing books (titleFilter={})", title);
         if (title == null || title.isBlank()) {
             return bookService.getAllBooks();
         }
@@ -47,6 +55,7 @@ public class BookRestController {
     @Operation(summary = "Get a book by id")
     @GetMapping("/{id}")
     public Book getBook(@PathVariable Long id) {
+        log.debug("Getting book id={}", id);
         return bookService.getBookById(id);
     }
 
@@ -56,12 +65,15 @@ public class BookRestController {
     @ResponseStatus(HttpStatus.CREATED)
     public Book createBook(@Valid @RequestBody Book book) {
         if (bookService.isIsbnTaken(book.getIsbn(), null)) {
-            throw new ConflictException("A book with this ISBN already exists");
+            throw new ConflictException("error.book.isbnExists");
         }
 
         Book newBook = new Book();
         copyFields(book, newBook);
-        return bookService.saveBook(newBook);
+        Book saved = bookService.saveBook(newBook);
+        log.info("User '{}' created book id={} isbn={}",
+                CurrentUser.name(), saved.getId(), saved.getIsbn());
+        return saved;
     }
 
     @Operation(summary = "Update a book (requires login)")
@@ -71,11 +83,13 @@ public class BookRestController {
         Book existing = bookService.getBookById(id);
 
         if (bookService.isIsbnTaken(book.getIsbn(), id)) {
-            throw new ConflictException("A book with this ISBN already exists");
+            throw new ConflictException("error.book.isbnExists");
         }
 
         copyFields(book, existing);
-        return bookService.saveBook(existing);
+        Book saved = bookService.saveBook(existing);
+        log.info("User '{}' updated book id={}", CurrentUser.name(), id);
+        return saved;
     }
 
     @Operation(summary = "Delete a book (requires login)")
@@ -83,19 +97,20 @@ public class BookRestController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteBook(@PathVariable Long id) {
         bookService.deleteBook(id);
+        log.info("User '{}' deleted book id={}", CurrentUser.name(), id);
     }
 
     // Copies request fields into the entity and loads author/categories by id
     private void copyFields(Book from, Book to) {
         if (from.getAuthor() == null || from.getAuthor().getId() == null) {
-            throw new IllegalArgumentException("author.id is required");
+            throw new BadRequestException("error.book.authorIdRequired");
         }
 
         Set<Category> categories = new HashSet<>();
         if (from.getCategories() != null) {
             for (Category c : from.getCategories()) {
                 if (c.getId() == null) {
-                    throw new IllegalArgumentException("category id is required");
+                    throw new BadRequestException("error.book.categoryIdRequired");
                 }
                 categories.add(categoryService.getCategoryById(c.getId()));
             }

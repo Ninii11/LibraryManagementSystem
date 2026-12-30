@@ -21,12 +21,12 @@ public class Author {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "Author name is required")
+    @NotBlank(message = "{author.name.required}")
     @Column(nullable = false)
     private String name;
 
-    @NotBlank(message = "Email is required")
-    @Email(message = "Please enter a valid email address")
+    @NotBlank(message = "{author.email.required}")
+    @Email(message = "{author.email.invalid}")
     @Column(nullable = false, unique = true)
     private String email;
 

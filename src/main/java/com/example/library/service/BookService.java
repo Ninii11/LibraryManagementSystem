@@ -36,7 +36,7 @@ public class BookService {
     public Book getBookById(Long id) {
         return bookRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Book not found: " + id));
+                        "error.book.notFound", id));
     }
 
     public List<Book> searchBooks(String title) {
