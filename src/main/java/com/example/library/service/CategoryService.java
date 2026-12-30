@@ -3,6 +3,7 @@ package com.example.library.service;
 
 import com.example.library.entity.Category;
 import com.example.library.repository.CategoryRepository;
+import com.example.library.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.example.library.repository.BookRepository;
@@ -34,7 +35,7 @@ public class CategoryService {
 
     public Category getCategoryById(Long id) {
         return categoryRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Category not found: " + id));
     }
 
